@@ -1,0 +1,123 @@
+---
+title: "Analisis mtcars"
+autor: "Marco Uriel Salgado Grijalva"
+output: pdf_document
+---
+
+### Introduccion
+
+Se realizó un reporte sobre la base de datos “mtcars”, en el cual encontré que tenía 11 variables, las cuales son:
+
+-   Millas por galón (mpg)
+-   Número de cilindros (cyl)
+-   Desplazamiento de aire y combustible de los pistones (disp)
+-   Caballos de fuerza (hp)
+-   Revoluciones de la transmisión por cada revolución de las llantas (drat)
+-   Peso del auto (wt)
+-   Tiempo de aceleración del auto desde que está quieto (qsec)
+-   Forma del motor: V (0), línea (1) (vs)
+-   Transmisión del auto: automático (0), estándar (1) (am)
+-   Número de velocidades (gear)
+-   Número de carburadores (carb)
+
+```{r}
+#librerias que utilizaremos
+
+library(ggplot2)
+library(dplyr)
+#cargamos la base de datos que utilizaremos
+cars = mtcars
+print(cars)
+```
+
+## Consumo de gasolina
+
+Algo que nos interesa analizar sobre un auto es qué factores afectan el consumo de gasolina. Por ejemplo, algo que suena directamente relacionado con el consumo de gasolina es la capacidad de los cilindros para desplazar aire y combustible, así que podemos empezar por ahí.
+
+```{r}
+cars$cyl = factor(cars$cyl)
+
+#Tomamos nuestra base de datos, y asignamos x = mpg, y, y = disp
+graf1 = ggplot(cars, 
+              aes(mpg, 
+                  disp))
+
+#Visualizamos los valores de los datos y realizamos una regresion lineal
+graf1 + geom_point(aes(color = cyl)) + 
+  stat_smooth(method = "lm", 
+              se = F) + 
+  theme_bw() + 
+  ggtitle("Comparación entre el mpg y disp",
+          subtitle = "Simulación estocastica") +
+  labs(x = "Millas por galón",
+       y = "Desplazamiento",
+       caption = "Relación entre el consumo de gasonlina y el desplazamiento de aire en los cilindros",
+       tag = "Figura 1")
+```
+
+Como podemos observar, un mayor volumen al desplazar aire en los cilindros del motor se relaciona con un menor consumo de gasolina, por lo que podría pensarse que es buena idea agregar más cilindros para gastar menos gasolina.
+
+También podemos ver si la transmisión puede afectar el consumo de gasolina, y es lo que revisaremos a continuación.
+
+```{r}
+auto = filter(cars, am == 0)
+
+
+cat("La media de consumo de gasolina de los carros automáticos es:", mean(auto$mpg), "\n")
+
+esta = filter(cars, am == 1)
+cat("La media de consumo de gasolina de los carros estándar es:", mean(esta$mpg))
+```
+
+```{r}
+cars$am = factor(cars$am)
+
+graf2 = ggplot(cars,
+               aes(am,
+                   mpg,
+                   color = am))
+                   
+graf2 + geom_boxplot() +
+  geom_jitter() +
+  theme_minimal() +
+  stat_summary(fun.y = mean, 
+               geom="point",
+               size= 4,
+               color = "#68228B") +
+  ggtitle("Comparacion entre mpg y el tipo de transmision",
+          subtitle = "Simulacion estocastica") +
+  labs(x = "Tipo de transmision",
+       y = "Millas por galon",
+       caption = "Comparacion en el consumo de gasolina en transmisiones automaticas vs standar",
+       tag = "Figura 2") +
+  scale_color_discrete(
+    name = "Transmisión",
+    labels = c("Automático", "Estándar"))
+```
+
+Por lo que podemos observar, un auto automático consume menos gasolina en promedio (el punto morado del lado izquierdo). Si bien la dispersión en los carros estándar es mayor, existiendo carros automáticos que gastan menos gasolina que varios estándar, podemos concluir que, en promedio, un carro automático ahorra más gasolina.
+
+### Aceleración
+
+Otra cuestión que nos interesa en un carro es la velocidad, por lo que revisaremos algunos factores que afecten la aceleración del automóvil.
+
+Veamos si los caballos de fuerza influyen en la velocidad de aceleración.
+
+```{r}
+graf3 = ggplot(cars, 
+                aes(hp,
+                     qsec))
+
+graf3 + geom_point(color = "#36648B") +
+  stat_smooth(method = "lm",
+              se = F,
+              color = "#EE9A49") +
+  theme_bw() +
+  ggtitle("Comparación entre caballos de fuerza y el tiempo de aceleración",
+          subtitle = "Simulación estocastica") +
+  labs(x = "Caballos de fuerza",
+       y = "Tiempo que tarda el auto en avanzar",
+       tag = "Figura 3")
+```
+
+Como podemos observar, una mayor cantidad de caballos de fuerza hace que el tiempo de aceleración sea menor, por lo que la aceleración es más rápida.
